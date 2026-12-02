@@ -4,14 +4,25 @@ import { formatInr, incGst } from "@/lib/pricing";
 import { HeroStage } from "@/components/hero-stage";
 import { ProductMark } from "@/components/product-mark";
 
+const routes = [
+  { index: "01", title: "A first system at home", text: "Two cameras, one recorder, a drive you can change.", href: "/finder?property=home", label: "Start at home" },
+  { index: "02", title: "A shop entrance", text: "Four outdoor cameras and the total before you commit.", href: "/kit?scene=shop-entrance", label: "Open the shop list" },
+  { index: "03", title: "An association", text: "Draft the bill. No survey and no service area is promised.", href: "/enquiry", label: "Draft an enquiry" },
+  { index: "04", title: "You know the model", text: "Search the sample number and stop scrolling.", href: "/search?q=CM-NVR-4P", label: "Search CM-NVR-4P" },
+];
+
 export default function HomePage() {
   const kits = products.filter((product) => product.category === "kits");
   return (
     <main id="main">
-      <section className="wrap hero">
-        <div className="hero-grid">
-          <div>
-            <h1>See what matters. Choose the right CCTV system.</h1>
+      <section className="cinema">
+        <div className="wrap cinema-grid">
+          <div className="cinema-copy">
+            <p className="eyebrow">Through the lens</p>
+            <h1>
+              See what matters.
+              <span> Choose the right CCTV system.</span>
+            </h1>
             <p className="lede">
               Find cameras, recorders and complete kits for your home, shop or building. Check compatibility and estimate how much footage you can keep before you buy.
             </p>
@@ -19,15 +30,15 @@ export default function HomePage() {
               <Link className="btn primary" href="/finder">
                 Find my setup
               </Link>
-              <Link className="btn" href="/shop/cameras">
+              <Link className="btn ghost" href="/shop/cameras">
                 Shop cameras
               </Link>
             </div>
             <form className="hero-search" action="/search" method="get" role="search">
-              <label htmlFor="home-search">Search model numbers, recorder types, or a phrase such as outdoor PoE camera</label>
+              <label htmlFor="home-search">Model number, recorder type, or a phrase</label>
               <div className="search-row">
                 <input id="home-search" name="q" placeholder="outdoor PoE camera" autoComplete="off" />
-                <button className="btn" type="submit">
+                <button className="btn primary" type="submit">
                   Search
                 </button>
               </div>
@@ -37,77 +48,77 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="wrap section">
-        <h2>Three questions before you pay</h2>
-        <div className="card-grid">
-          <article className="card">
-            <h3>What do I need to see?</h3>
-            <p>Tell the finder the property, the view, the camera count, the cable you already have, and the budget band you chose.</p>
+      <section className="wrap section questions">
+        <p className="eyebrow dark">Before you pay</p>
+        <ol className="q-list">
+          <li>
+            <h2>What do I need to see?</h2>
+            <p>Property, view, camera count, the cable already in the wall, and the budget band you chose.</p>
             <Link href="/finder">Find my setup</Link>
-          </article>
-          <article className="card">
-            <h3>Which equipment works together?</h3>
-            <p>The compatibility check uses the sample-card rules on this site. A conflict is shown before you add a mismatched recorder.</p>
-            <Link href="/compatibility">Check compatibility</Link>
-          </article>
-          <article className="card">
-            <h3>What will the setup cost?</h3>
-            <p>Build the list, see the running total and a recording estimate, then change the assumptions.</p>
-            <Link href="/kit">Build a kit</Link>
-          </article>
+          </li>
+          <li>
+            <h2>Which equipment works together?</h2>
+            <p>A conflict names the two models. A match is only a match under the demo rules.</p>
+            <Link href="/compatibility">Check a pair</Link>
+          </li>
+          <li>
+            <h2>What will it cost to keep?</h2>
+            <p>The kit total and the recording days sit on the same screen. Change the bitrate if you disagree with it.</p>
+            <Link href="/kit">Build the list</Link>
+          </li>
+        </ol>
+      </section>
+
+      <section className="routes-band">
+        <div className="wrap">
+          <p className="eyebrow">Who is buying</p>
+          <div className="routes">
+            {routes.map((route) => (
+              <Link key={route.index} href={route.href} className="route">
+                <span className="index">{route.index}</span>
+                <h2>{route.title}</h2>
+                <p>{route.text}</p>
+                <span className="go">{route.label}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className="wrap section">
-        <h2>A short route for each buyer</h2>
-        <div className="card-grid">
-          <article className="card">
-            <h3>First cameras at home</h3>
-            <p>Start with two cameras and edit the list.</p>
-            <Link href="/finder?property=home">Home finder</Link>
-          </article>
-          <article className="card">
-            <h3>A shop entrance</h3>
-            <p>Open the four-camera sample kit and check the total.</p>
-            <Link href="/shop?application=shop">Shop the sample list</Link>
-          </article>
-          <article className="card">
-            <h3>An apartment association</h3>
-            <p>Draft a bill. This demo does not confirm a survey or a service area.</p>
-            <Link href="/enquiry">Start an enquiry</Link>
-          </article>
-          <article className="card">
-            <h3>I know the model</h3>
-            <p>Search the sample model number directly.</p>
-            <Link href="/search?q=CM-NVR-4P">Search CM-NVR-4P</Link>
-          </article>
+        <div className="section-head">
+          <p className="eyebrow dark">Catalogue</p>
+          <h2>Eight ways in. One sample list.</h2>
         </div>
-      </section>
-
-      <section className="wrap section">
-        <h2>Categories</h2>
-        <div className="card-grid">
-          {categories.map((category) => (
-            <article key={category.id} className="card">
-              <h3>{category.label}</h3>
-              <p>{category.blurb}</p>
-              <Link href={`/shop/${category.id}`}>Browse</Link>
-            </article>
+        <ul className="index-list">
+          {categories.map((category, index) => (
+            <li key={category.id}>
+              <Link href={`/shop/${category.id}`}>
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <strong>{category.label}</strong>
+                <em>{category.blurb}</em>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section className="wrap section">
-        <h2>Sample kits</h2>
-        <ul className="grid-cards">
+      <section className="wrap section kits">
+        <div className="section-head">
+          <p className="eyebrow dark">Sample kits</p>
+          <h2>The price is the sum of the parts. Not a discount.</h2>
+        </div>
+        <ul className="kit-stage">
           {kits.map((product) => (
-            <li key={product.slug} className="card">
+            <li key={product.slug}>
               <Link href={`/product/${product.slug}`}>
                 <ProductMark category={product.category} model={product.model} />
-                <p className="model">{product.model}</p>
-                <h3>{product.name}</h3>
-                <p className="price">{formatInr(incGst(product.priceInr, product.gstRate))}</p>
-                <p className="caption">{product.summary}</p>
+                <div>
+                  <p className="model">{product.model}</p>
+                  <h3>{product.name}</h3>
+                  <p className="price">{formatInr(incGst(product.priceInr, product.gstRate))}</p>
+                  <p className="caption">{product.summary}</p>
+                </div>
               </Link>
             </li>
           ))}

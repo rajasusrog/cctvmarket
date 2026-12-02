@@ -8,7 +8,6 @@ import type { StageApi } from "@/components/camera-stage";
 
 const CameraStage = dynamic(() => import("@/components/camera-stage"), {
   ssr: false,
-  loading: () => <p className="caption">Loading the 3D illustration…</p>,
 });
 
 const HOTSPOTS = {
@@ -37,44 +36,69 @@ class StageBoundary extends Component<{ children: ReactNode; fallback: ReactNode
 }
 
 function Poster({ scene }: { scene: SceneId }) {
-  const accent = scene === "parking" ? "#8a8478" : "#0f5c32";
   return (
-    <div className="stage-frame" role="img" aria-label="Still illustration of a CCTV camera. Not a photograph and not a listed product.">
-      <svg viewBox="0 0 640 440" aria-hidden="true">
-        <rect width="640" height="440" fill="#e7e0d4" />
+    <div className="stage-frame" role="img" aria-label="Still illustration of a CCTV camera in a dark studio. Not a photograph and not a listed product.">
+      <svg viewBox="0 0 800 900" aria-hidden="true">
+        <defs>
+          <radialGradient id="glow" cx="50%" cy="42%" r="48%">
+            <stop offset="0%" stopColor="#2a2926" />
+            <stop offset="55%" stopColor="#161513" />
+            <stop offset="100%" stopColor="#0e0d0c" />
+          </radialGradient>
+          <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#6a6e6c" />
+            <stop offset="35%" stopColor="#2c2f2e" />
+            <stop offset="100%" stopColor="#121413" />
+          </linearGradient>
+          <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3a3d3c" />
+            <stop offset="100%" stopColor="#0c0d0c" />
+          </linearGradient>
+          <radialGradient id="glass" cx="38%" cy="36%" r="62%">
+            <stop offset="0%" stopColor="#e7fff3" />
+            <stop offset="18%" stopColor="#1c4a36" />
+            <stop offset="55%" stopColor="#07110d" />
+            <stop offset="100%" stopColor="#020403" />
+          </radialGradient>
+        </defs>
+        <rect width="800" height="900" fill="url(#glow)" />
         {scene === "shop-entrance" && (
-          <g>
-            <rect x="36" y="78" width="230" height="250" fill="#3a3834" />
-            <rect x="108" y="168" width="86" height="160" fill="#171614" />
-            <rect x="70" y="78" width="170" height="16" fill={accent} />
+          <g opacity="0.9">
+            <rect x="70" y="120" width="250" height="460" fill="#141413" />
+            <rect x="132" y="250" width="120" height="250" fill="#6a3b1c" opacity="0.55" />
+            <rect x="90" y="150" width="210" height="10" fill="#143d28" />
           </g>
         )}
         {scene === "parking" && (
-          <g>
-            <rect x="30" y="250" width="250" height="8" fill="#8d887e" />
-            <rect x="30" y="290" width="250" height="8" fill="#8d887e" />
-            <rect x="30" y="120" width="250" height="70" fill="#4a4946" />
+          <g opacity="0.7">
+            <rect x="60" y="180" width="280" height="160" fill="#171716" />
+            <path d="M80 620 H320 M80 680 H320" stroke="#8d8878" strokeWidth="4" />
           </g>
         )}
         {scene === "home-gate" && (
-          <g>
-            <rect x="48" y="140" width="18" height="180" fill="#6a5c4e" />
-            <rect x="230" y="140" width="18" height="180" fill="#6a5c4e" />
-            <rect x="48" y="140" width="200" height="12" fill="#3f3832" />
-            <rect x="110" y="152" width="6" height="140" fill="#2c2926" />
-            <rect x="150" y="152" width="6" height="140" fill="#2c2926" />
-            <rect x="190" y="152" width="6" height="140" fill="#2c2926" />
+          <g opacity="0.85">
+            <rect x="70" y="210" width="18" height="280" fill="#3a322b" />
+            <rect x="292" y="210" width="18" height="280" fill="#3a322b" />
+            <rect x="70" y="210" width="240" height="12" fill="#241f1b" />
+            <rect x="150" y="280" width="70" height="120" fill="#6a3b1c" opacity="0.4" />
           </g>
         )}
-        <ellipse cx="430" cy="360" rx="120" ry="16" fill="#d5ccbc" />
-        <rect x="360" y="300" width="150" height="10" rx="2" fill="#4a4c4a" />
-        <rect x="428" y="230" width="14" height="74" rx="4" fill="#2a2c2b" />
-        <ellipse cx="435" cy="214" rx="58" ry="40" fill="#2c2e2d" />
-        <rect x="392" y="176" width="86" height="8" rx="2" fill="#1b1d1c" />
-        <rect x="470" y="196" width="46" height="34" rx="8" fill="#191b1a" />
-        <circle cx="516" cy="213" r="14" fill="#0c241c" />
-        <circle cx="512" cy="208" r="4" fill="#d7efe4" opacity="0.7" />
-        <circle cx="488" cy="213" r="3" fill={accent} />
+        <ellipse cx="520" cy="700" rx="180" ry="22" fill="#000" opacity="0.45" />
+        <g transform="translate(390 210) scale(1.15)">
+          <rect x="-70" y="210" width="36" height="150" rx="3" fill="url(#body)" />
+          <rect x="-78" y="330" width="70" height="120" rx="4" fill="#3a3d3c" />
+          <circle cx="-58" cy="360" r="4" fill="#111" />
+          <circle cx="-28" cy="360" r="4" fill="#111" />
+          <circle cx="-58" cy="420" r="4" fill="#111" />
+          <circle cx="-28" cy="420" r="4" fill="#111" />
+          <path d="M-52 210 h20 v-40 h70 v18 h-70 z" fill="url(#body)" />
+          <ellipse cx="70" cy="150" rx="78" ry="70" fill="url(#body)" />
+          <rect x="-10" y="78" width="150" height="14" rx="3" fill="url(#hood)" />
+          <rect x="120" y="118" width="70" height="64" rx="18" fill="#161817" />
+          <circle cx="188" cy="150" r="28" fill="url(#glass)" />
+          <circle cx="178" cy="140" r="6" fill="#f4fff8" opacity="0.8" />
+          <circle cx="150" cy="150" r="3" fill="#143d28" />
+        </g>
       </svg>
     </div>
   );
@@ -116,18 +140,19 @@ export function HeroStage() {
     setMode(next);
   }
 
-  const visual = mode === "3d" && webgl ? (
-    <StageBoundary fallback={<Poster scene={scene} />}>
-      <CameraStage scene={scene} apiRef={apiRef} playIntro={!reduce} />
-    </StageBoundary>
-  ) : (
-    <Poster scene={scene} />
-  );
-
   return (
     <div className="hero-stage">
-      {visual}
-      <div className="stage-tools">
+      <div className="stage-stack">
+        <Poster scene={scene} />
+        {mode === "3d" && webgl && (
+          <div className="stage-live">
+            <StageBoundary fallback={null}>
+              <CameraStage scene={scene} apiRef={apiRef} playIntro={!reduce} />
+            </StageBoundary>
+          </div>
+        )}
+      </div>
+      <div className="stage-tools dock">
         <p className="caption">{current.caption} The camera drawing is not a listed product.</p>
         <div className="seg" role="group" aria-label="Illustrated view">
           {scenes.map((item) => (

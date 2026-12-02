@@ -18,6 +18,7 @@ export function SiteHeader() {
     <header className="header">
       <div className="wrap header-inner">
         <Link href="/" className="logo">
+          <span className="logo-mark" aria-hidden="true" />
           cctvmarket
         </Link>
         <nav className="nav-inline" aria-label="Primary">
@@ -39,6 +40,7 @@ export function SiteHeader() {
               <Link href="/enquiry">Installation enquiry</Link>
             </nav>
           </details>
+          <p className="demo-pill">Demo catalogue</p>
           <button type="button" className="icon-btn" aria-label={count ? `Cart, ${count} items` : "Cart, empty"} onClick={() => setCartOpen(true)}>
             Cart{count ? ` (${count})` : ""}
           </button>

@@ -35,7 +35,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <p className="banner">Demonstration store. Prices, specifications, quantities, and warranty lines are sample data. No reviews or certifications are shown.</p>
         <Providers>
           <SiteHeader />
           {children}

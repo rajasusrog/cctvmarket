@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type MutableRefObject } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import { Canvas } from "@react-three/fiber";
-import type { Group, Material, Mesh } from "three";
+import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { PMREMGenerator, type Group, type Material, type Mesh } from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { SceneId } from "@/lib/tools";
 
 export type StageApi = { nudge: (delta: number) => void };
@@ -12,63 +12,92 @@ function clamp(value: number) {
   return Math.min(1.05, Math.max(-1, value));
 }
 
+function Aim() {
+  const camera = useThree((state) => state.camera);
+  useLayoutEffect(() => {
+    camera.lookAt(0, 0.02, 0.18);
+  }, [camera]);
+  return null;
+}
+
+function Studio() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pmrem = new PMREMGenerator(gl);
+    const texture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = texture;
+    return () => {
+      texture.dispose();
+      pmrem.dispose();
+      scene.environment = null;
+    };
+  }, [gl, scene]);
+  return null;
+}
+
 function Backdrop({ scene }: { scene: SceneId }) {
   return (
-    <group position={[0, -0.02, -1.25]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0.35]}>
-        <circleGeometry args={[3.4, 48]} />
-        <meshStandardMaterial color={scene === "parking" ? "#c9c3b8" : scene === "home-gate" ? "#ddd2c2" : "#e4dccf"} />
+    <group position={[0, -0.58, -1.55]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0.4]}>
+        <circleGeometry args={[4.2, 64]} />
+        <meshStandardMaterial color="#0c0c0b" roughness={0.92} metalness={0.08} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0.55]}>
+        <circleGeometry args={[0.42, 40]} />
+        <meshBasicMaterial color="#000000" transparent opacity={0.55} />
       </mesh>
       {scene === "shop-entrance" && (
-        <group>
-          <mesh position={[0, 0.78, 0]}>
-            <boxGeometry args={[2.5, 1.5, 0.08]} />
-            <meshStandardMaterial color="#3a3834" />
+        <group position={[0, 0.9, -0.2]}>
+          <mesh>
+            <boxGeometry args={[3.1, 1.8, 0.12]} />
+            <meshStandardMaterial color="#1a1a18" roughness={0.8} metalness={0.15} />
           </mesh>
-          <mesh position={[0, 0.48, 0.06]}>
-            <boxGeometry args={[0.72, 0.95, 0.02]} />
-            <meshStandardMaterial color="#171614" />
+          <mesh position={[0.15, -0.15, 0.08]}>
+            <boxGeometry args={[0.78, 1.15, 0.04]} />
+            <meshStandardMaterial color="#3a2414" emissive="#c47a3a" emissiveIntensity={0.35} roughness={1} />
           </mesh>
-          <mesh position={[0, 1.32, 0.22]}>
-            <boxGeometry args={[1.55, 0.045, 0.48]} />
-            <meshStandardMaterial color="#0f5c32" />
+          <mesh position={[0, 0.78, 0.28]}>
+            <boxGeometry args={[1.7, 0.035, 0.55]} />
+            <meshStandardMaterial color="#143d28" metalness={0.4} roughness={0.45} />
           </mesh>
         </group>
       )}
       {scene === "parking" && (
         <group>
-          {[-0.7, 0, 0.7].map((x) => (
-            <mesh key={x} position={[x, 0.02, 0.55]} rotation={[-Math.PI / 2, 0, 0]}>
-              <planeGeometry args={[0.08, 1.3]} />
-              <meshStandardMaterial color="#8d887e" />
+          {[-0.85, -0.15, 0.55].map((x) => (
+            <mesh key={x} position={[x, 0.012, 0.7]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[0.035, 1.6]} />
+              <meshBasicMaterial color="#8d8878" />
             </mesh>
           ))}
-          <mesh position={[0, 0.45, -0.15]}>
-            <boxGeometry args={[2.6, 0.7, 0.08]} />
-            <meshStandardMaterial color="#4a4946" />
+          <mesh position={[0, 0.55, -0.35]}>
+            <boxGeometry args={[3.2, 0.9, 0.1]} />
+            <meshStandardMaterial color="#171716" roughness={0.9} />
           </mesh>
         </group>
       )}
       {scene === "home-gate" && (
         <group>
-          <mesh position={[-0.85, 0.55, 0]}>
-            <boxGeometry args={[0.16, 1.1, 0.16]} />
-            <meshStandardMaterial color="#6a5c4e" />
-          </mesh>
-          <mesh position={[0.85, 0.55, 0]}>
-            <boxGeometry args={[0.16, 1.1, 0.16]} />
-            <meshStandardMaterial color="#6a5c4e" />
-          </mesh>
-          <mesh position={[0, 0.95, 0]}>
-            <boxGeometry args={[1.7, 0.08, 0.08]} />
-            <meshStandardMaterial color="#3f3832" />
-          </mesh>
-          {[-0.35, 0, 0.35].map((x) => (
-            <mesh key={x} position={[x, 0.48, 0.02]}>
-              <boxGeometry args={[0.04, 0.8, 0.04]} />
-              <meshStandardMaterial color="#2c2926" />
+          {[-1.05, 1.05].map((x) => (
+            <mesh key={x} position={[x, 0.62, 0]}>
+              <boxGeometry args={[0.18, 1.25, 0.18]} />
+              <meshStandardMaterial color="#3a322b" roughness={0.72} />
             </mesh>
           ))}
+          <mesh position={[0, 1.15, 0]}>
+            <boxGeometry args={[2.3, 0.08, 0.1]} />
+            <meshStandardMaterial color="#241f1b" />
+          </mesh>
+          {[-0.35, 0.05, 0.45].map((x) => (
+            <mesh key={x} position={[x, 0.55, 0.04]}>
+              <boxGeometry args={[0.035, 0.95, 0.035]} />
+              <meshStandardMaterial color="#141311" metalness={0.6} roughness={0.3} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.35, -0.2]}>
+            <boxGeometry args={[0.7, 0.9, 0.02]} />
+            <meshStandardMaterial color="#3a2414" emissive="#e0a15a" emissiveIntensity={0.2} />
+          </mesh>
         </group>
       )}
     </group>
@@ -130,52 +159,73 @@ function CameraModel({ apiRef, playIntro }: { apiRef: MutableRefObject<StageApi 
     if (group.current) group.current.rotation.y = yaw.current;
   });
 
+  const shell = "#8d928f";
   return (
-    <group ref={group} position={[0, 0.08, 0.15]}>
-      <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[0.95, 0.05, 0.36]} />
-        <meshStandardMaterial color="#4a4c4a" metalness={0.55} roughness={0.38} />
+    <group ref={group} position={[0, -0.02, 0]}>
+      <mesh position={[0, -0.28, -0.18]}>
+        <boxGeometry args={[0.22, 0.34, 0.028]} />
+        <meshStandardMaterial color="#3a3d3c" metalness={0.72} roughness={0.32} />
       </mesh>
-      <mesh position={[0, 0.24, 0]}>
-        <cylinderGeometry args={[0.05, 0.07, 0.42, 20]} />
-        <meshStandardMaterial color="#2a2c2b" metalness={0.72} roughness={0.28} />
+      {[-0.07, 0.07].map((y) =>
+        [-0.07, 0.07].map((x) => (
+          <mesh key={`${x}-${y}`} position={[x, -0.28 + y, -0.16]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.012, 12]} />
+            <meshStandardMaterial color="#1a1c1b" metalness={0.8} roughness={0.25} />
+          </mesh>
+        )),
+      )}
+      <mesh position={[0, -0.08, -0.05]}>
+        <boxGeometry args={[0.045, 0.28, 0.07]} />
+        <meshStandardMaterial color={shell} metalness={0.78} roughness={0.28} />
       </mesh>
-      <mesh position={[0, 0.46, 0.04]}>
-        <sphereGeometry args={[0.09, 24, 16]} />
-        <meshStandardMaterial color="#232524" metalness={0.7} roughness={0.3} />
+      <mesh position={[0, 0.06, 0.02]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.048, 0.048, 0.11, 24]} />
+        <meshStandardMaterial color="#242726" metalness={0.84} roughness={0.22} />
       </mesh>
-      <mesh position={[0, 0.56, 0.2]} rotation={[0.18, 0, 0]} scale={[1.05, 0.82, 1.2]}>
-        <sphereGeometry args={[0.32, 40, 28]} />
-        <meshStandardMaterial color="#2c2e2d" metalness={0.74} roughness={0.24} />
+      <mesh position={[0, 0.08, 0.28]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.105, 0.122, 0.4, 48]} />
+        <meshStandardMaterial color={shell} metalness={0.8} roughness={0.24} />
       </mesh>
-      <mesh position={[0, 0.8, 0.32]} rotation={[0.22, 0, 0]}>
-        <boxGeometry args={[0.62, 0.035, 0.36]} />
-        <meshStandardMaterial color="#1b1d1c" metalness={0.45} roughness={0.4} />
+      <mesh position={[0, 0.08, 0.06]} rotation={[Math.PI / 2, 0, 0]}>
+        <sphereGeometry args={[0.122, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#262928" metalness={0.78} roughness={0.26} />
       </mesh>
-      <mesh position={[0, 0.55, 0.5]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.15, 0.18, 0.22, 32]} />
-        <meshStandardMaterial color="#191b1a" metalness={0.8} roughness={0.22} />
+      <mesh position={[0, 0.195, 0.32]} rotation={[0.08, 0, 0]}>
+        <boxGeometry args={[0.24, 0.018, 0.28]} />
+        <meshStandardMaterial color="#161817" metalness={0.5} roughness={0.4} />
       </mesh>
-      <mesh position={[0, 0.55, 0.38]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.175, 0.016, 12, 28]} />
-        <meshStandardMaterial color="#0f5c32" metalness={0.25} roughness={0.45} />
+      <mesh position={[0, 0.08, 0.46]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.112, 0.01, 12, 48]} />
+        <meshStandardMaterial color="#101614" roughness={0.55} metalness={0.2} />
       </mesh>
-      <mesh position={[0, 0.55, 0.62]} scale={[1, 1, 0.55]}>
-        <sphereGeometry args={[0.13, 32, 24]} />
-        <meshPhysicalMaterial color="#071410" metalness={0.04} roughness={0.05} transmission={0.9} thickness={0.45} />
+      <mesh position={[0, 0.08, 0.49]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.078, 0.096, 0.055, 40]} />
+        <meshStandardMaterial color="#1c1e1d" metalness={0.86} roughness={0.18} />
       </mesh>
-      {[0, 60, 120, 180, 240, 300].map((deg) => {
-        const angle = (deg * Math.PI) / 180;
+      <mesh position={[0, 0.08, 0.53]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.055, 0.07, 0.035, 40]} />
+        <meshStandardMaterial color="#121413" metalness={0.9} roughness={0.14} />
+      </mesh>
+      <mesh position={[0, 0.08, 0.555]}>
+        <sphereGeometry args={[0.048, 40, 28]} />
+        <meshPhysicalMaterial color="#07120e" metalness={0.05} roughness={0.03} transmission={0.92} thickness={0.4} clearcoat={1} clearcoatRoughness={0.05} />
+      </mesh>
+      <mesh position={[0, 0.095, 0.575]}>
+        <sphereGeometry args={[0.012, 16, 12]} />
+        <meshBasicMaterial color="#f4fff8" transparent opacity={0.85} />
+      </mesh>
+      {Array.from({ length: 14 }, (_, index) => {
+        const angle = (index / 14) * Math.PI * 2;
         return (
-          <mesh key={deg} position={[Math.cos(angle) * 0.2, 0.55 + Math.sin(angle) * 0.12, 0.5]}>
-            <sphereGeometry args={[0.016, 10, 10]} />
-            <meshStandardMaterial color="#4a1818" emissive="#3a1010" emissiveIntensity={0.35} />
+          <mesh key={index} position={[Math.cos(angle) * 0.086, 0.08 + Math.sin(angle) * 0.086, 0.485]}>
+            <sphereGeometry args={[0.008, 10, 10]} />
+            <meshStandardMaterial color="#2a1214" emissive="#6b1d22" emissiveIntensity={0.7} />
           </mesh>
         );
       })}
-      <mesh position={[0.02, 0.08, -0.28]} rotation={[0.7, 0, 0]}>
-        <cylinderGeometry args={[0.014, 0.014, 0.42, 8]} />
-        <meshStandardMaterial color="#171717" />
+      <mesh position={[0, -0.02, -0.02]} rotation={[0.9, 0.2, 0]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.28, 10]} />
+        <meshStandardMaterial color="#0e0e0e" roughness={0.7} />
       </mesh>
     </group>
   );
@@ -223,15 +273,18 @@ export default function CameraStage({
       <Canvas
         dpr={[1, 1.35]}
         frameloop={visible ? "always" : "never"}
-        camera={{ position: [2.15, 1.05, 2.55], fov: 34 }}
+        camera={{ position: [1.05, 0.32, 1.35], fov: 32 }}
         gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-        onCreated={({ camera }) => camera.lookAt(0, 0.45, 0)}
         aria-hidden="true"
       >
-        <color attach="background" args={["#e7e0d4"]} />
-        <ambientLight intensity={0.72} />
-        <directionalLight position={[3.4, 4.4, 2.4]} intensity={2.5} color={"#fff1df"} />
-        <directionalLight position={[-2.4, 1.4, -1]} intensity={0.5} color={"#d5ddf0"} />
+        <color attach="background" args={["#161513"]} />
+        <Aim />
+        <Studio />
+        <ambientLight intensity={0.55} />
+        <directionalLight position={[2.4, 2.8, 1.8]} intensity={3.4} color={"#fff3e2"} />
+        <directionalLight position={[-2.2, 0.8, 1.1]} intensity={1.15} color={"#b9c7ea"} />
+        <spotLight position={[0.4, 1.5, 1.2]} angle={0.55} penumbra={0.85} intensity={12} color={"#fffaf3"} />
+        <pointLight position={[-0.7, 0.15, 0.6]} intensity={1.2} color={"#1f8a4c"} distance={3} />
         <Backdrop scene={scene} />
         <CameraModel apiRef={apiRef} playIntro={playIntro} />
         <DisposeResources />
