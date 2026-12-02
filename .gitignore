@@ -1,0 +1,15 @@
+node_modules
+.next
+.open-next
+.wrangler
+.dev.vars
+.env
+.env.local
+.env.production
+.env*.local
+cloudflare-env.d.ts
+dist
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
